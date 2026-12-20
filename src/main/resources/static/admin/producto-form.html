@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movanza · Panel · Producto</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="icon" type="image/png" href="../img/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body class="panel">
+
+<!-- ========== BARRA DEL PANEL (se copia igual en las 4 páginas con sesión) ========== -->
+<header class="barra">
+    <nav class="barra-contenido" aria-label="Panel">
+        <a href="pedidos.html" class="barra-logo" aria-label="Ir a pedidos">
+            <img src="../img/logo.png" alt="Movanza">
+            <span class="etiqueta">Panel</span>
+        </a>
+
+        <button type="button" id="boton-menu" class="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </button>
+
+        <!-- panel.js (marcarMenuActivo) marca el link de la página actual -->
+        <ul id="menu-principal" class="menu">
+            <li><a href="pedidos.html">Pedidos</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="configuracion.html">Configuración</a></li>
+            <li><button type="button" id="boton-cerrar-sesion" class="boton boton-secundario boton-chico">Cerrar sesión</button></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="contenedor bloque-chico">
+
+    <a href="productos.html" class="link-suave">← Volver a productos</a>
+
+    <!-- producto-form.js cambia el título a "Editar producto" si hay ?id=N -->
+    <h1 id="titulo-form" class="titulo-panel">Nuevo producto</h1>
+
+    <!-- Se muestra después de crear (?id=N&nuevo=1): ya se pueden subir fotos -->
+    <p id="aviso-creado" class="aviso-exito" hidden>Producto creado. Ahora podés subirle las fotos.</p>
+
+    <!-- Se muestra si el producto está oculto (active = false) -->
+    <p id="aviso-oculto" class="aviso-error" hidden>Este producto está oculto: no aparece en la tienda.</p>
+
+    <p id="form-cargando" class="texto-suave" hidden>Cargando producto…</p>
+
+    <!-- ========== DATOS DEL PRODUCTO ========== -->
+    <!-- Cada name = campo de ProductRequestDto. Crear: POST /api/admin/products.
+         Editar: PUT /api/admin/products/{id} -->
+    <form id="form-producto" class="tarjeta formulario-panel" novalidate>
+
+        <div class="campos">
+            <div class="campo campo-ancho">
+                <label for="name">Nombre</label>
+                <input type="text" id="name" name="name" maxlength="150" required>
+                <span class="campo-error" data-error-de="name"></span>
+            </div>
+
+            <div class="campo">
+                <label for="price">Precio ($)</label>
+                <input type="number" id="price" name="price" min="1" step="1" inputmode="numeric" required>
+                <span class="campo-error" data-error-de="price"></span>
+            </div>
+
+            <div class="campo">
+                <label for="categoryId">Sección</label>
+                <!-- Al cambiar la sección, el JS recarga los talles:
+                     infantiles (id 2) = talles kids, el resto = adultos -->
+                <select id="categoryId" name="categoryId" required>
+                    <option value="">Elegí una sección</option>
+                    <option value="1">Joggers</option>
+                    <option value="2">Joggers infantiles</option>
+                    <option value="3">Bermudas</option>
+                </select>
+                <span class="campo-error" data-error-de="categoryId"></span>
+            </div>
+
+            <div class="campo campo-ancho">
+                <label for="description">Descripción</label>
+                <textarea id="description" name="description" rows="4" placeholder="Tela, calce, detalles…"></textarea>
+                <span class="campo-error" data-error-de="description"></span>
+            </div>
+        </div>
+
+        <!-- ===== COLORES: una casilla por color (GET /api/admin/colors) ===== -->
+        <fieldset class="grupo-opciones">
+            <legend>Colores</legend>
+            <!-- producto-form.js agrega un checkbox name="colorIds" por color, con un círculo del hex -->
+            <div id="opciones-colores" class="opciones-color"></div>
+            <p class="texto-suave">¿Falta un color? Cargalo en <a href="configuracion.html">Configuración</a>.</p>
+            <span class="campo-error" data-error-de="colorIds"></span>
+        </fieldset>
+
+        <!-- ===== TALLES: una casilla por talle (GET /api/admin/sizes?kids=true|false) ===== -->
+        <fieldset class="grupo-opciones">
+            <legend>Talles</legend>
+            <!-- producto-form.js agrega un checkbox name="sizeIds" por talle -->
+            <div id="opciones-talles" class="opciones-talle">
+                <p class="texto-suave">Elegí primero la sección.</p>
+            </div>
+            <span class="campo-error" data-error-de="sizeIds"></span>
+        </fieldset>
+
+        <p id="error-general" class="aviso-error" hidden></p>
+
+        <div class="form-botones">
+            <!-- Mientras guarda: deshabilitado y "Guardando…" -->
+            <button type="submit" id="boton-guardar" class="boton boton-principal">Guardar producto</button>
+            <a href="productos.html" class="boton boton-secundario">Cancelar</a>
+        </div>
+    </form>
+
+    <!-- ========== FOTOS (solo al editar: hace falta el id del producto) ========== -->
+    <section id="bloque-fotos" class="tarjeta formulario-panel" hidden>
+        <div class="encabezado-panel">
+            <h2>Fotos</h2>
+            <!-- "3 de 10" (tope MAX_FOTOS de config.js) -->
+            <span id="contador-fotos" class="etiqueta"></span>
+        </div>
+
+        <p class="texto-suave">JPG, PNG o WEBP, hasta 5 MB cada una. La principal es la que se ve en la tienda.</p>
+
+        <!-- Subida: POST /api/admin/products/{id}/photos (multipart, campo "file") -->
+        <div class="subir-foto">
+            <label for="input-foto" class="boton boton-secundario">Elegir foto</label>
+            <input type="file" id="input-foto" accept="image/jpeg,image/png,image/webp" class="solo-lector">
+            <span id="nombre-archivo" class="texto-suave">Ninguna foto elegida</span>
+            <button type="button" id="boton-subir-foto" class="boton boton-principal boton-chico" disabled>Subir</button>
+        </div>
+        <span id="error-foto" class="campo-error"></span>
+
+        <!-- producto-form.js agrega una tarjeta por foto -->
+        <ul id="lista-fotos" class="grilla-fotos"></ul>
+        <p id="fotos-vacio" class="texto-suave" hidden>Todavía no tiene fotos.</p>
+    </section>
+
+    <div id="bloque-error" class="estado-vacio" hidden>
+        <p class="estado-vacio-titulo">No encontramos este producto</p>
+        <a href="productos.html" class="boton boton-principal">Volver a productos</a>
+    </div>
+
+</main>
+
+<!-- ========== MOLDE DE UNA FOTO ========== -->
+<!-- Si isMain = true: el JS le pone la clase "principal", muestra la etiqueta
+     y esconde el botón "Hacer principal" -->
+<template id="plantilla-foto">
+    <li class="foto-panel">
+        <img src="" alt="" loading="lazy">
+        <span class="etiqueta foto-principal-etiqueta" hidden>Principal</span>
+        <div class="foto-acciones">
+            <!-- PUT /api/admin/photos/{id}/main -->
+            <button type="button" class="boton boton-secundario boton-chico boton-principal-foto">Hacer principal</button>
+            <!-- Pide confirmación y hace DELETE /api/admin/photos/{id} -->
+            <button type="button" class="boton boton-secundario boton-chico boton-borrar-foto">Borrar</button>
+        </div>
+    </li>
+</template>
+
+<div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+
+<!-- ========== SCRIPTS (doc cap. 17.3: panel = sin carrito.js, con panel.js) ========== -->
+<script src="../js/comun/config.js"></script>
+<script src="../js/comun/util.js"></script>
+<script src="../js/comun/api.js"></script>
+<script src="../js/admin/panel.js"></script>
+<script src="../js/admin/producto-form.js"></script>
+</body>
+</html>

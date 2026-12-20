@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movanza · Panel · Productos</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="icon" type="image/png" href="../img/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body class="panel">
+
+<!-- ========== BARRA DEL PANEL (se copia igual en las 4 páginas con sesión) ========== -->
+<header class="barra">
+    <nav class="barra-contenido" aria-label="Panel">
+        <a href="pedidos.html" class="barra-logo" aria-label="Ir a pedidos">
+            <img src="../img/logo.png" alt="Movanza">
+            <span class="etiqueta">Panel</span>
+        </a>
+
+        <button type="button" id="boton-menu" class="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </button>
+
+        <!-- panel.js (marcarMenuActivo) marca el link de la página actual -->
+        <ul id="menu-principal" class="menu">
+            <li><a href="pedidos.html">Pedidos</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="configuracion.html">Configuración</a></li>
+            <li><button type="button" id="boton-cerrar-sesion" class="boton boton-secundario boton-chico">Cerrar sesión</button></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="contenedor bloque-chico">
+
+    <div class="encabezado-panel">
+        <h1 class="titulo-panel">Productos</h1>
+        <!-- Sin ?id = crear producto nuevo -->
+        <a href="producto-form.html" class="boton boton-principal">+ Nuevo producto</a>
+    </div>
+
+    <!-- ========== FILTROS (en el front, sobre la lista ya cargada) ========== -->
+    <div class="barra-busqueda">
+        <div class="campo campo-ancho">
+            <label for="buscar">Buscar</label>
+            <input type="search" id="buscar" placeholder="Nombre del producto">
+        </div>
+        <div class="campo">
+            <label for="filtro-seccion">Sección</label>
+            <!-- El value es el categoryId (1, 2 y 3 fijos, como en la tienda) -->
+            <select id="filtro-seccion">
+                <option value="">Todas</option>
+                <option value="1">Joggers</option>
+                <option value="2">Joggers infantiles</option>
+                <option value="3">Bermudas</option>
+            </select>
+        </div>
+        <label class="casilla">
+            <input type="checkbox" id="ver-ocultos">
+            Ver ocultos
+        </label>
+    </div>
+
+    <p id="productos-cargando" class="texto-suave">Cargando productos…</p>
+    <p id="cantidad-productos" class="texto-suave" hidden></p>
+
+    <!-- ========== TABLA (productos.js agrega una fila por producto) ========== -->
+    <div class="tabla-contenedor">
+        <table class="tabla tabla-productos" id="tabla-productos" hidden>
+            <thead>
+            <tr>
+                <th scope="col">Foto</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Sección</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="solo-lector">Acciones</span></th>
+            </tr>
+            </thead>
+            <tbody id="lista-productos"></tbody>
+        </table>
+    </div>
+
+    <div id="bloque-vacio" class="estado-vacio" hidden>
+        <p class="estado-vacio-titulo">Todavía no hay productos</p>
+        <p>Cargá el primero con el botón "Nuevo producto".</p>
+        <a href="producto-form.html" class="boton boton-principal">+ Nuevo producto</a>
+    </div>
+
+    <div id="bloque-error" class="estado-vacio" hidden>
+        <p class="estado-vacio-titulo">No pudimos cargar los productos</p>
+        <p>Probá de nuevo en un rato.</p>
+    </div>
+
+</main>
+
+<!-- ========== MOLDE DE UNA FILA ========== -->
+<!-- Si el producto está oculto (active = false), productos.js le pone la clase "oculto"
+     a la fila, cambia la etiqueta a "Oculto" y esconde el botón Ocultar -->
+<template id="plantilla-fila-producto">
+    <tr class="fila-producto">
+        <td><img class="miniatura-tabla" src="" alt="" loading="lazy"></td>
+        <td class="producto-nombre"></td>
+        <td class="producto-seccion"></td>
+        <td class="producto-precio"></td>
+        <td><span class="etiqueta producto-estado">Visible</span></td>
+        <td class="acciones">
+            <!-- href = producto-form.html?id=N -->
+            <a href="#" class="boton boton-secundario boton-chico boton-editar">Editar</a>
+            <!-- Pide confirmación y hace DELETE /api/admin/products/{id} (borrado lógico) -->
+            <button type="button" class="boton boton-secundario boton-chico boton-ocultar">Ocultar</button>
+        </td>
+    </tr>
+</template>
+
+<div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+
+<!-- ========== SCRIPTS (doc cap. 17.3: panel = sin carrito.js, con panel.js) ========== -->
+<script src="../js/comun/config.js"></script>
+<script src="../js/comun/util.js"></script>
+<script src="../js/comun/api.js"></script>
+<script src="../js/admin/panel.js"></script>
+<script src="../js/admin/productos.js"></script>
+</body>
+</html>

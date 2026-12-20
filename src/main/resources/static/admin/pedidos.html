@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movanza · Panel · Pedidos</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="icon" type="image/png" href="../img/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body class="panel">
+
+<!-- ========== BARRA DEL PANEL (se copia igual en las 4 páginas con sesión) ========== -->
+<header class="barra">
+    <nav class="barra-contenido" aria-label="Panel">
+        <a href="pedidos.html" class="barra-logo" aria-label="Ir a pedidos">
+            <img src="../img/logo.png" alt="Movanza">
+            <span class="etiqueta">Panel</span>
+        </a>
+
+        <button type="button" id="boton-menu" class="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </button>
+
+        <!-- panel.js (marcarMenuActivo) marca el link de la página actual -->
+        <ul id="menu-principal" class="menu">
+            <li><a href="pedidos.html">Pedidos</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="configuracion.html">Configuración</a></li>
+            <li><button type="button" id="boton-cerrar-sesion" class="boton boton-secundario boton-chico">Cerrar sesión</button></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="contenedor bloque-chico">
+
+    <h1 class="titulo-panel">Pedidos</h1>
+
+    <!-- ========== PESTAÑAS: activos / historial ========== -->
+    <!-- Historial = entregados y cancelados (GET /api/admin/orders/history) -->
+    <div class="pestanias" role="tablist">
+        <button type="button" id="pestania-activos" class="pestania activa" role="tab" aria-selected="true">Activos</button>
+        <button type="button" id="pestania-historial" class="pestania" role="tab" aria-selected="false">Historial</button>
+    </div>
+
+    <!-- ========== FILTRO POR ESTADO (solo en Activos) ========== -->
+    <!-- El value es el nombre del enum OrderStatus; vacío = todos -->
+    <div id="filtro-estados" class="filtro-estados" role="group" aria-label="Filtrar por estado">
+        <button type="button" class="chip activo" data-estado="">Todos</button>
+        <button type="button" class="chip" data-estado="PENDING_QUOTE">Pendiente de cotización</button>
+        <button type="button" class="chip" data-estado="PENDING_PAYMENT">Pendiente de pago</button>
+        <button type="button" class="chip" data-estado="PAYMENT_CONFIRMED">Pago confirmado</button>
+        <button type="button" class="chip" data-estado="IN_PRODUCTION">En confección</button>
+        <button type="button" class="chip" data-estado="READY_FOR_PICKUP">Listo para retirar</button>
+        <button type="button" class="chip" data-estado="SHIPPED">Enviado</button>
+    </div>
+
+    <!-- ========== BÚSQUEDA Y FECHA (filtran en el front la lista ya cargada) ========== -->
+    <div class="barra-busqueda">
+        <div class="campo campo-ancho">
+            <label for="buscar">Buscar</label>
+            <input type="search" id="buscar" placeholder="Nombre, teléfono o n° de pedido">
+        </div>
+        <div class="campo">
+            <label for="filtro-fecha">Fecha</label>
+            <input type="date" id="filtro-fecha">
+        </div>
+        <button type="button" id="boton-limpiar" class="boton boton-secundario boton-chico">Limpiar</button>
+    </div>
+
+    <p id="pedidos-cargando" class="texto-suave">Cargando pedidos…</p>
+    <p id="cantidad-pedidos" class="texto-suave" hidden></p>
+
+    <!-- pedidos.js agrega una tarjeta por pedido -->
+    <ul id="lista-pedidos" class="lista-pedidos"></ul>
+
+    <div id="bloque-vacio" class="estado-vacio" hidden>
+        <p class="estado-vacio-titulo">No hay pedidos para mostrar</p>
+        <p>Probá con otro estado o limpiá la búsqueda.</p>
+    </div>
+
+    <div id="bloque-error" class="estado-vacio" hidden>
+        <p class="estado-vacio-titulo">No pudimos cargar los pedidos</p>
+        <p>Probá de nuevo en un rato.</p>
+    </div>
+
+</main>
+
+<!-- ========== MOLDE DE UN PEDIDO ========== -->
+<!-- details/summary: el navegador ya sabe desplegarlo y plegarlo.
+     Al abrirlo por primera vez, pedidos.js pide GET /api/admin/orders/{id}
+     y completa .pedido-detalle (después queda guardado, no lo vuelve a pedir) -->
+<template id="plantilla-pedido">
+    <li>
+        <details class="tarjeta pedido">
+            <summary class="pedido-resumen">
+                <span class="pedido-numero"></span>
+                <span class="pedido-cliente"></span>
+                <span class="pedido-fecha texto-suave"></span>
+                <span class="pedido-entrega"></span>
+                <span class="pedido-total"></span>
+                <!-- Se le agrega la clase del estado (ej. estado-PENDING_PAYMENT) para el color -->
+                <span class="etiqueta-estado"></span>
+            </summary>
+
+            <div class="pedido-detalle">
+                <p class="pedido-detalle-cargando texto-suave">Cargando detalle…</p>
+
+                <div class="pedido-detalle-contenido" hidden>
+                    <div class="pedido-columnas">
+                        <div>
+                            <h3>Cliente</h3>
+                            <p class="detalle-cliente"></p>
+                            <p class="detalle-telefono"></p>
+                            <p class="detalle-pago"></p>
+                        </div>
+                        <div>
+                            <!-- Retiro: nombre del punto. Envío: datos de shippingInfo -->
+                            <h3 class="detalle-entrega-titulo"></h3>
+                            <div class="detalle-entrega"></div>
+                        </div>
+                    </div>
+
+                    <h3>Prendas</h3>
+                    <table class="tabla">
+                        <thead>
+                        <tr>
+                            <th scope="col">Producto</th>
+                            <th scope="col">Color</th>
+                            <th scope="col">Talle</th>
+                            <th scope="col">Cant.</th>
+                            <th scope="col">Subtotal</th>
+                        </tr>
+                        </thead>
+                        <tbody class="detalle-items"></tbody>
+                    </table>
+
+                    <div class="pedido-acciones">
+                        <!-- El select va DENTRO del label porque se repite en cada pedido y no puede tener id -->
+                        <label class="campo">
+                            Cambiar estado
+                            <select class="select-estado">
+                                <option value="PENDING_QUOTE">Pendiente de cotización</option>
+                                <option value="PENDING_PAYMENT">Pendiente de pago</option>
+                                <option value="PAYMENT_CONFIRMED">Pago confirmado</option>
+                                <option value="IN_PRODUCTION">En confección</option>
+                                <option value="READY_FOR_PICKUP">Listo para retirar</option>
+                                <option value="SHIPPED">Enviado</option>
+                                <option value="DELIVERED">Entregado</option>
+                                <option value="CANCELLED">Cancelado</option>
+                            </select>
+                        </label>
+                        <!-- PUT /api/admin/orders/{id}/status -->
+                        <button type="button" class="boton boton-principal boton-chico boton-guardar-estado">Guardar estado</button>
+                        <!-- href = whatsappUrl que arma el back -->
+                        <a href="#" class="boton boton-secundario boton-chico link-whatsapp-pedido" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </li>
+</template>
+
+<div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+
+<!-- ========== SCRIPTS (doc cap. 17.3: panel = sin carrito.js, con panel.js) ========== -->
+<script src="../js/comun/config.js"></script>
+<script src="../js/comun/util.js"></script>
+<script src="../js/comun/api.js"></script>
+<script src="../js/admin/panel.js"></script>
+<script src="../js/admin/pedidos.js"></script>
+</body>
+</html>

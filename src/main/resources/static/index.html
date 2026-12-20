@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movanza · Ropa para bailar</title>
+    <meta name="description" content="Joggers y bermudas hechos a pedido para bailar. 5% off pagando en efectivo.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="img/favicon.png">
+
+    <!-- Tipografías: Anton (títulos) y Poppins (textos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Único CSS del sitio -->
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- ========== BARRA SUPERIOR (se copia igual en las 5 páginas de la tienda) ========== -->
+<header class="barra">
+    <nav class="barra-contenido" aria-label="Principal">
+        <a href="index.html" class="barra-logo" aria-label="Movanza, ir al inicio">
+            <img src="img/logo.png" alt="Movanza">
+        </a>
+
+        <!-- Botón de tres rayitas: solo se ve en el celular -->
+        <button type="button" id="boton-menu" class="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </button>
+
+        <ul id="menu-principal" class="menu">
+            <li class="menu-tienda">
+                <a href="index.html#tienda">Tienda</a>
+                <ul class="submenu">
+                    <li><a href="categoria.html?id=1">Joggers</a></li>
+                    <li><a href="categoria.html?id=2">Joggers infantiles</a></li>
+                    <li><a href="categoria.html?id=3">Bermudas</a></li>
+                </ul>
+            </li>
+            <li><a href="index.html#como-comprar">Cómo comprar</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+
+        <a href="carrito.html" class="barra-carrito" aria-label="Ver carrito">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 7h12l-1 13H7L6 7z"></path><path d="M9 7a3 3 0 0 1 6 0"></path>
+            </svg>
+            <!-- carrito.js pone acá la cantidad de prendas -->
+            <span id="contador-carrito" class="contador" hidden>0</span>
+        </a>
+    </nav>
+</header>
+
+<main>
+
+    <!-- ========== PORTADA ========== -->
+    <section id="inicio" class="portada">
+        <img src="img/logo.png" alt="" class="portada-logo">
+        <h1 class="titulo-inclinado">Ropa para bailar</h1>
+        <p class="portada-frase">Joggers y bermudas hechos a pedido, para que te muevas como quieras.</p>
+        <a href="#tienda" class="boton boton-principal">Ver colección</a>
+    </section>
+
+    <!-- ========== CINTA DESLIZANTE ========== -->
+    <!-- El texto va dos veces para que la animación no tenga cortes -->
+    <div class="cinta" aria-label="Hecho para bailar. 5% off pagando en efectivo. Envíos a todo el país.">
+        <div class="cinta-pista">
+            <span>Hecho para bailar ✦ 5% off pagando en efectivo ✦ Envíos a todo el país ✦ Tu jogger, hecho a pedido ✦ Elegí color y talle ✦</span>
+            <span aria-hidden="true">Hecho para bailar ✦ 5% off pagando en efectivo ✦ Envíos a todo el país ✦ Tu jogger, hecho a pedido ✦ Elegí color y talle ✦</span>
+        </div>
+    </div>
+
+    <!-- ========== SECCIONES (ids 1, 2 y 3 fijos) ========== -->
+    <section id="tienda" class="contenedor bloque">
+        <h2 class="titulo-seccion">Elegí tu estilo</h2>
+        <div class="grilla-secciones">
+            <a href="categoria.html?id=1" class="tarjeta tarjeta-seccion">
+                <span class="etiqueta">Adultos</span>
+                <span class="tarjeta-seccion-nombre">Joggers</span>
+                <span class="tarjeta-seccion-link">Ver productos →</span>
+            </a>
+            <a href="categoria.html?id=2" class="tarjeta tarjeta-seccion">
+                <span class="etiqueta">Kids</span>
+                <span class="tarjeta-seccion-nombre">Joggers infantiles</span>
+                <span class="tarjeta-seccion-link">Ver productos →</span>
+            </a>
+            <a href="categoria.html?id=3" class="tarjeta tarjeta-seccion">
+                <span class="etiqueta">Verano</span>
+                <span class="tarjeta-seccion-nombre">Bermudas</span>
+                <span class="tarjeta-seccion-link">Ver productos →</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ========== HECHO PARA BAILAR ========== -->
+    <section class="franja-superficie">
+        <div class="contenedor bloque hecho-para-bailar">
+            <h2 class="titulo-inclinado">Hecho<br>para<br>bailar</h2>
+            <div class="hecho-para-bailar-texto">
+                <p>[Texto de la marca: quiénes son, cómo nació Movanza y por qué hacen ropa pensada para el baile urbano.]</p>
+                <p>[Segundo párrafo opcional: la comodidad, el calce, la actitud.]</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== CÓMO COMPRAR ========== -->
+    <section id="como-comprar" class="contenedor bloque">
+        <h2 class="titulo-seccion">Cómo comprar</h2>
+        <ol class="pasos">
+            <li class="paso">
+                <span class="paso-numero">01</span>
+                <span class="paso-titulo">Elegí</span>
+                <span class="paso-texto">Tu prenda, el color, el talle y la cantidad. Sumá todo al carrito.</span>
+            </li>
+            <li class="paso">
+                <span class="paso-numero">02</span>
+                <span class="paso-titulo">La hacemos</span>
+                <span class="paso-texto">Cada prenda se confecciona a pedido. Tarda aproximadamente una semana.</span>
+            </li>
+            <li class="paso">
+                <span class="paso-numero">03</span>
+                <span class="paso-titulo">Retirá o recibí</span>
+                <span class="paso-texto">Pasá por un punto de retiro o te la mandamos por Andreani a todo el país.</span>
+            </li>
+            <li class="paso">
+                <span class="paso-numero">04</span>
+                <span class="paso-titulo">Te escribimos</span>
+                <span class="paso-texto">Coordinamos el pago y la entrega por WhatsApp.</span>
+            </li>
+        </ol>
+    </section>
+
+    <!-- ========== SEGUINOS ========== -->
+    <section class="franja-verde">
+        <div class="contenedor bloque seguinos">
+            <div>
+                <h2 class="titulo-inclinado">Seguinos</h2>
+                <p>Novedades, colores nuevos y mucho perreo en Instagram.</p>
+            </div>
+            <!-- El href lo completa el JS con INSTAGRAM_MARCA de config.js -->
+            <a href="#" class="boton boton-oscuro link-instagram" target="_blank" rel="noopener">Ir a Instagram</a>
+        </div>
+    </section>
+
+</main>
+
+<!-- ========== PIE (se copia igual en las 5 páginas de la tienda) ========== -->
+<footer id="contacto" class="pie">
+    <div class="contenedor pie-contenido">
+        <img src="img/logo.png" alt="Movanza" class="pie-logo">
+
+        <div class="pie-columna">
+            <h3>Contacto</h3>
+            <!-- Los href los completa el JS con los datos de config.js -->
+            <a href="#" class="link-instagram" target="_blank" rel="noopener">Instagram</a>
+            <a href="#" class="link-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+
+        <div class="pie-columna">
+            <h3>Puntos de retiro</h3>
+            <!-- cargarPuntosPie() (util.js) llena esta lista con GET /api/pickup-points -->
+            <ul id="pie-puntos" class="pie-puntos"></ul>
+        </div>
+    </div>
+    <p class="pie-copy">© 2026 Movanza · Ropa para bailar</p>
+</footer>
+
+<!-- Mensajes que aparecen arriba y se van solos (mostrarMensaje de util.js) -->
+<div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+
+<!-- ========== SCRIPTS (orden de la doc, cap. 17.3) ========== -->
+<script src="js/comun/config.js"></script>
+<script src="js/comun/util.js"></script>
+<script src="js/comun/api.js"></script>
+<script src="js/comun/carrito.js"></script>
+<script src="js/tienda/inicio.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movanza · Panel · Configuración</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="icon" type="image/png" href="../img/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body class="panel">
+
+<!-- ========== BARRA DEL PANEL (se copia igual en las 4 páginas con sesión) ========== -->
+<header class="barra">
+    <nav class="barra-contenido" aria-label="Panel">
+        <a href="pedidos.html" class="barra-logo" aria-label="Ir a pedidos">
+            <img src="../img/logo.png" alt="Movanza">
+            <span class="etiqueta">Panel</span>
+        </a>
+
+        <button type="button" id="boton-menu" class="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </button>
+
+        <!-- panel.js (marcarMenuActivo) marca el link de la página actual -->
+        <ul id="menu-principal" class="menu">
+            <li><a href="pedidos.html">Pedidos</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="configuracion.html">Configuración</a></li>
+            <li><button type="button" id="boton-cerrar-sesion" class="boton boton-secundario boton-chico">Cerrar sesión</button></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="contenedor bloque-chico">
+
+    <h1 class="titulo-panel">Configuración</h1>
+
+    <div class="configuracion">
+
+        <!-- ========== PALETA DE COLORES ========== -->
+        <!-- Solo listar y agregar (el back no edita ni borra colores) -->
+        <section class="tarjeta formulario-panel" aria-labelledby="titulo-colores">
+            <h2 id="titulo-colores">Paleta de colores</h2>
+            <p class="texto-suave">Los colores que después elegís para cada producto.</p>
+
+            <!-- configuracion.js agrega un ítem por color (GET /api/admin/colors) -->
+            <ul id="lista-colores" class="lista-colores"></ul>
+            <p id="colores-vacio" class="texto-suave" hidden>Todavía no hay colores cargados.</p>
+
+            <!-- POST /api/admin/colors. name = campos de ColorRequestDto -->
+            <form id="form-color" class="form-en-linea" novalidate>
+                <div class="campo">
+                    <label for="color-name">Nombre</label>
+                    <input type="text" id="color-name" name="name" placeholder="Ej: Verde neón" required>
+                    <span class="campo-error" data-error-de="name"></span>
+                </div>
+                <div class="campo">
+                    <label for="color-hexCode">Color</label>
+                    <!-- type="color" abre el selector del navegador y devuelve "#rrggbb",
+                         el formato que pide el @Pattern del DTO -->
+                    <input type="color" id="color-hexCode" name="hexCode" value="#d9ebc7">
+                    <span class="campo-error" data-error-de="hexCode"></span>
+                </div>
+                <button type="submit" id="boton-agregar-color" class="boton boton-principal boton-chico">Agregar color</button>
+            </form>
+        </section>
+
+        <!-- ========== PUNTOS DE RETIRO ========== -->
+        <!-- Listar, agregar, editar y borrar.
+             El back no deja borrar un punto que ya tiene pedidos (409) -->
+        <section class="tarjeta formulario-panel" aria-labelledby="titulo-puntos">
+            <h2 id="titulo-puntos">Puntos de retiro</h2>
+            <p class="texto-suave">Aparecen en el checkout y en el pie de la tienda.</p>
+
+            <!-- configuracion.js agrega un ítem por punto (GET /api/admin/pickup-points) -->
+            <ul id="lista-puntos" class="lista-puntos"></ul>
+            <p id="puntos-vacio" class="texto-suave" hidden>Todavía no hay puntos de retiro.</p>
+
+            <!-- POST /api/admin/pickup-points. name = campo de PickupPointRequestDto -->
+            <form id="form-punto" class="form-en-linea" novalidate>
+                <div class="campo campo-ancho">
+                    <label for="punto-name">Nuevo punto</label>
+                    <input type="text" id="punto-name" name="name" maxlength="100" placeholder="Ej: Estudio de danza Centro" required>
+                    <span class="campo-error" data-error-de="name"></span>
+                </div>
+                <button type="submit" id="boton-agregar-punto" class="boton boton-principal boton-chico">Agregar punto</button>
+            </form>
+        </section>
+
+    </div>
+
+</main>
+
+<!-- ========== MOLDE DE UN COLOR ========== -->
+<template id="plantilla-color">
+    <li class="item-color">
+        <!-- El JS le pone de fondo el hexCode -->
+        <span class="circulo-color"></span>
+        <span class="item-color-nombre"></span>
+        <span class="item-color-hex texto-suave"></span>
+    </li>
+</template>
+
+<!-- ========== MOLDE DE UN PUNTO DE RETIRO ========== -->
+<!-- Tiene dos modos: ver (nombre + Editar/Borrar) y editar (input + Guardar/Cancelar).
+     El JS alterna cuál se ve con hidden -->
+<template id="plantilla-punto">
+    <li class="item-punto">
+        <div class="punto-ver">
+            <span class="punto-nombre"></span>
+            <div class="acciones">
+                <button type="button" class="boton boton-secundario boton-chico boton-editar-punto">Editar</button>
+                <!-- Pide confirmación y hace DELETE /api/admin/pickup-points/{id} -->
+                <button type="button" class="boton boton-secundario boton-chico boton-borrar-punto">Borrar</button>
+            </div>
+        </div>
+        <!-- PUT /api/admin/pickup-points/{id} -->
+        <form class="punto-editar form-en-linea" novalidate hidden>
+            <label class="campo campo-ancho">
+                <span class="solo-lector">Nombre del punto</span>
+                <input type="text" name="name" maxlength="100" required>
+            </label>
+            <button type="submit" class="boton boton-principal boton-chico">Guardar</button>
+            <button type="button" class="boton boton-secundario boton-chico boton-cancelar-punto">Cancelar</button>
+        </form>
+    </li>
+</template>
+
+<div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+
+<!-- ========== SCRIPTS (doc cap. 17.3: panel = sin carrito.js, con panel.js) ========== -->
+<script src="../js/comun/config.js"></script>
+<script src="../js/comun/util.js"></script>
+<script src="../js/comun/api.js"></script>
+<script src="../js/admin/panel.js"></script>
+<script src="../js/admin/configuracion.js"></script>
+</body>
+</html>

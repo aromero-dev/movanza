@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Movanza · Carrito</title>
+
+    <meta name="description" content="Tu carrito de Movanza.">
+
+    <!-- Favicon -->
+
+    <link rel="icon" type="image/png" href="img/favicon.png">
+
+    <!-- Tipografías: Anton (títulos) y Poppins (textos) -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Único CSS del sitio -->
+
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<!-- ========== BARRA SUPERIOR (se copia igual en las 5 páginas de la tienda) ========== -->
+<header class="barra">
+
+    <nav class="barra-contenido" aria-label="Principal">
+
+        <a href="index.html" class="barra-logo" aria-label="Movanza, ir al inicio">
+
+            <img src="img/logo.png" alt="Movanza">
+
+        </a>
+
+        <!-- Botón de tres rayitas: solo se ve en el celular -->
+
+        <button type="button" id="boton-menu" class="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+
+            <span></span><span></span><span></span>
+
+        </button>
+
+        <ul id="menu-principal" class="menu">
+
+            <li class="menu-tienda">
+
+                <a href="index.html#tienda">Tienda</a>
+
+                <ul class="submenu">
+
+                    <li><a href="categoria.html?id=1">Joggers</a></li>
+
+                    <li><a href="categoria.html?id=2">Joggers infantiles</a></li>
+
+                    <li><a href="categoria.html?id=3">Bermudas</a></li>
+
+                </ul>
+
+            </li>
+
+            <li><a href="index.html#como-comprar">Cómo comprar</a></li>
+
+            <li><a href="#contacto">Contacto</a></li>
+
+        </ul>
+
+        <a href="carrito.html" class="barra-carrito" aria-label="Ver carrito">
+
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                <path d="M6 7h12l-1 13H7L6 7z"></path><path d="M9 7a3 3 0 0 1 6 0"></path>
+
+            </svg>
+
+            <!-- carrito.js pone acá la cantidad de prendas -->
+
+            <span id="contador-carrito" class="contador" hidden>0</span>
+
+        </a>
+
+    </nav>
+</header>
+<main class="contenedor bloque-chico">
+
+    <h1 class="titulo-inclinado">Tu carrito</h1>
+
+    <!-- Mientras carrito-pagina.js revalida los productos con el back -->
+
+    <p id="carrito-cargando" class="texto-suave">Revisando tu carrito…</p>
+
+    <!-- ========== CARRITO CON PRENDAS (oculto de entrada) ========== -->
+
+    <div id="bloque-carrito" class="carrito" hidden>
+
+        <!-- Aviso: hay prendas que ya no se venden y hay que sacarlas para seguir -->
+
+        <p id="aviso-no-disponibles" class="aviso-error" hidden>
+
+            Hay prendas que ya no están disponibles. Sacalas del carrito para poder finalizar la compra.
+
+        </p>
+
+        <!-- Lista: una fila por combinación producto + color + talle -->
+
+        <ul id="lista-carrito" class="lista-carrito"></ul>
+
+        <!-- ========== RESUMEN ========== -->
+
+        <aside class="tarjeta resumen" aria-labelledby="resumen-titulo">
+
+            <h2 id="resumen-titulo">Resumen</h2>
+
+            <dl class="resumen-lineas">
+
+                <div>
+
+                    <dt>Prendas</dt>
+
+                    <dd id="resumen-prendas"></dd>
+
+                </div>
+
+                <div class="resumen-total">
+
+                    <dt>Total</dt>
+
+                    <dd id="resumen-total"></dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Pagando en efectivo (5% off)</dt>
+
+                    <dd id="resumen-efectivo"></dd>
+
+                </div>
+
+            </dl>
+
+            <p class="texto-suave">El envío se cotiza aparte por WhatsApp. El 5% off aplica solo si retirás y pagás en efectivo.</p>
+
+            <!-- El JS lo deshabilita si hay prendas no disponibles -->
+
+            <a href="checkout.html" id="boton-finalizar" class="boton boton-principal boton-ancho">Finalizar compra</a>
+
+            <a href="index.html#tienda" class="boton boton-secundario boton-ancho">Seguir comprando</a>
+
+        </aside>
+
+    </div>
+
+    <!-- ========== CARRITO VACÍO ========== -->
+
+    <div id="bloque-vacio" class="estado-vacio" hidden>
+
+        <img src="img/logo.png" alt="" class="estado-vacio-logo">
+
+        <p class="estado-vacio-titulo">Tu carrito está vacío</p>
+
+        <p>Elegí tu prenda, el color y el talle, y sumala acá.</p>
+
+        <a href="index.html#tienda" class="boton boton-principal">Ir a la tienda</a>
+
+    </div>
+</main>
+<!-- Molde de una fila del carrito. carrito-pagina.js lo copia por cada prenda.
+
+Si la prenda ya no está disponible, el JS le agrega la clase "no-disponible"
+
+y muestra el texto de .fila-aviso -->
+<template id="plantilla-fila">
+
+    <li class="fila-carrito">
+
+        <a href="#" class="fila-foto">
+
+            <img src="" alt="" loading="lazy">
+
+        </a>
+
+        <div class="fila-datos">
+
+            <a href="#" class="fila-nombre"></a>
+
+            <span class="fila-detalle"></span>
+
+            <span class="fila-aviso" hidden>Ya no está disponible</span>
+
+        </div>
+
+        <div class="selector-cantidad">
+
+            <button type="button" class="fila-menos" aria-label="Restar una">−</button>
+
+            <span class="fila-cantidad">1</span>
+
+            <button type="button" class="fila-mas" aria-label="Sumar una">+</button>
+
+        </div>
+
+        <span class="fila-subtotal"></span>
+
+        <button type="button" class="fila-quitar" aria-label="Sacar del carrito">✕</button>
+
+    </li>
+</template>
+<!-- ========== PIE (se copia igual en las 5 páginas de la tienda) ========== -->
+<footer id="contacto" class="pie">
+
+    <div class="contenedor pie-contenido">
+
+        <img src="img/logo.png" alt="Movanza" class="pie-logo">
+
+        <div class="pie-columna">
+
+            <h3>Contacto</h3>
+
+            <!-- Los href los completa el JS con los datos de config.js -->
+
+            <a href="#" class="link-instagram" target="_blank" rel="noopener">Instagram</a>
+
+            <a href="#" class="link-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+
+        </div>
+
+        <div class="pie-columna">
+
+            <h3>Puntos de retiro</h3>
+
+            <!-- cargarPuntosPie() (util.js) llena esta lista con GET /api/pickup-points -->
+
+            <ul id="pie-puntos" class="pie-puntos"></ul>
+
+        </div>
+
+    </div>
+
+    <p class="pie-copy">© 2026 Movanza · Ropa para bailar</p>
+</footer>
+<!-- Mensajes que aparecen arriba y se van solos (mostrarMensaje de util.js) -->
+<div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+<!-- ========== SCRIPTS (orden de la doc, cap. 17.3) ========== -->
+<script src="js/comun/config.js"></script>
+<script src="js/comun/util.js"></script>
+<script src="js/comun/api.js"></script>
+<script src="js/comun/carrito.js"></script>
+<script src="js/tienda/carrito-pagina.js"></script>
+</body>
+</html>
